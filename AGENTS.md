@@ -6,7 +6,7 @@ Headless browser automation server for AI agents. Run locally or deploy to any c
 
 ```bash
 # Install and start
-npm install && npm start
+pnpm install && pnpm start
 # Server runs on http://localhost:9377
 ```
 
@@ -118,7 +118,7 @@ Refs like `e1`, `e2` are stable identifiers for page elements:
 
 ### Camoufox (Default)
 ```bash
-npm start
+pnpm start
 # Or: ./run.sh
 ```
 Firefox-based with anti-detection. Bypasses Google captcha.
@@ -126,12 +126,12 @@ Firefox-based with anti-detection. Bypasses Google captcha.
 ## Testing
 
 ```bash
-npm test                          # All tests (unit + e2e + plugin)
-npm run test:plugins              # All plugin tests
-npm run test:e2e                  # E2E tests
-npm run test:live                 # Live Google tests
-npm run test:debug                # With server output
-npx jest plugins/youtube          # Single plugin's tests
+pnpm test                          # All tests (unit + e2e + plugin)
+pnpm run test:plugins              # All plugin tests
+pnpm run test:e2e                  # E2E tests
+pnpm run test:live                 # Live Google tests
+pnpm run test:debug                # With server output
+pnpm exec jest plugins/youtube          # Single plugin's tests
 ```
 
 ## Docker
@@ -227,8 +227,8 @@ app.post('/tabs/:tabId/click', async (req, res) => {
 - Include `parameters` for path params and required query params
 - Mark backward-compat endpoints with `deprecated: true`
 - Removing a route: delete the `@openapi` block along with the handler
-- **After any route change, run `npm run generate-openapi`** to regenerate the committed `openapi.json`. The test suite will fail if it's stale.
-- Run `npx jest tests/unit/openapi.test.js` to verify coverage -- the test fails if any route is missing from the spec, if a stale route exists, or if `openapi.json` is out of date
+- **After any route change, run `pnpm run generate-openapi`** to regenerate the committed `openapi.json`. The test suite will fail if it's stale.
+- Run `pnpm exec jest tests/unit/openapi.test.js` to verify coverage -- the test fails if any route is missing from the spec, if a stale route exists, or if `openapi.json` is out of date
 - Reusable schemas go in `components.schemas` in `lib/openapi.js` (the `swaggerDefinition`); reference them via `$ref: '#/components/schemas/Name'`
 
 ## MCP / OpenClaw Tool Parity (REQUIRED for route changes)
@@ -243,7 +243,7 @@ Camofox has two front doors: the HTTP API and the agent tool interface (an MCP s
   4. Update the tool list in `scripts/test-mcp.mjs` (smoke test) and `README.md`.
 - **The parity gate**: `tests/unit/mcpHttpParity.test.js` fails if any `openapi.json` route is not either (a) reachable by a tool, or (b) explicitly allowlisted. The allowlist has two buckets: `INFRA_HTTP_ONLY` (health, metrics, start/stop, session admin, traces, download streaming, deprecated aliases -- not agent tools) and `TOOL_BACKLOG_HTTP_ONLY` (browser actions still missing a tool). **The backlog is currently empty and must stay that way** -- a genuinely non-tool route goes in `INFRA_HTTP_ONLY` with a reason; a tool-like route gets a tool. Do not grow the backlog.
 - **Keep tool schemas matching the real route**, not the OpenAPI doc if the two disagree (e.g. `/tabs/:tabId/wait` accepts `timeout`/`waitForNetwork`/`dismissConsent`). Verify against the handler in `server.js`.
-- After changes, run: `node scripts/test-mcp.mjs` (stdio smoke test) and `NODE_OPTIONS='--experimental-vm-modules' npx jest tests/unit/mcp-contracts.test.js tests/unit/mcpHttpParity.test.js`.
+- After changes, run: `node scripts/test-mcp.mjs` (stdio smoke test) and `NODE_OPTIONS='--experimental-vm-modules' pnpm exec jest tests/unit/mcp-contracts.test.js tests/unit/mcpHttpParity.test.js`.
 
 ## Telemetry
 
@@ -583,3 +583,8 @@ Key patterns:
 - **Metrics**: `ctx.failuresTotal.labels(...)` for core counters, `ctx.createMetric()` for custom
 - **Code separation**: `child_process` in `youtube.js`, route handler in `index.js` -- separate files
 - **System deps**: `apt.txt` lists packages installed via `scripts/install-plugin-deps.sh`
+
+## JavaScript tooling
+
+- Use `pnpm` for JavaScript package installs, updates, and scripts. Use `pnpm exec` for project binaries and `pnpm dlx` for one-off packages. Use `npm` or `npx` only when the required operation has no working pnpm equivalent.
+- Prefer Node.js for automation and scripted changes. Use shell, Bash, or PowerShell when the operation requires them.
